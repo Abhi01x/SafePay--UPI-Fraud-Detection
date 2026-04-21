@@ -8,9 +8,7 @@ import {
   PieChart, Pie, Cell, BarChart, Bar,
 } from 'recharts';
 
-const COLORS = { allow: '#10B981', review: '#F59E0B', block: '#EF4444' };
-const slowTransition = { duration: 0.8, ease: [0.16, 1, 0.3, 1] };
-const staggerDelay = 0.1;
+const COLORS = { allow: '#3CB371', review: '#D4A24E', block: '#D94F4F' };
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -25,14 +23,9 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="h-screen bg-dark-bg flex flex-col items-center justify-center relative overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
-        <motion.div
-           animate={{ rotate: 360 }}
-           transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-           className="w-12 h-12 border-2 border-primary border-t-transparent rounded-full mb-4 relative z-10"
-        />
-        <p className="text-text-secondary text-sm font-light relative z-10">Fetching Analytics...</p>
+      <div className="h-screen bg-dark-bg flex flex-col items-center justify-center">
+        <div className="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin mb-4" />
+        <p className="text-text-muted text-xs tracking-premium">Loading analytics...</p>
       </div>
     );
   }
@@ -40,7 +33,7 @@ export default function Dashboard() {
   if (!data) {
     return (
       <div className="h-screen bg-dark-bg flex items-center justify-center">
-        <p className="text-text-muted font-light">Data Unavailable</p>
+        <p className="text-text-muted text-sm">No analytics data available</p>
       </div>
     );
   }
@@ -64,145 +57,129 @@ export default function Dashboard() {
     if (!active || !payload?.length) return null;
     const d = payload[0].payload;
     return (
-      <div className="bg-dark-surface border border-dark-border rounded-lg px-4 py-3 text-sm shadow-xl backdrop-blur-md">
-        <p className="text-text-primary font-normal mb-1">Risk Score: <span className="font-semibold">{d.score}</span></p>
-        <p className="text-text-muted font-light">₹{d.amount?.toLocaleString('en-IN')}</p>
-        <p className={`font-medium uppercase text-[10px] tracking-widest mt-2 ${d.action === 'allow' ? 'text-success' : d.action === 'review' ? 'text-warning' : 'text-danger'}`}>
-          {d.action}
+      <div className="bg-dark-card border border-white/[0.08] rounded-xl px-3 py-2.5 text-xs shadow-card">
+        <p className="text-text-primary font-semibold">Risk: {d.score}</p>
+        <p className="text-text-muted mt-0.5">₹{d.amount?.toLocaleString('en-IN')}</p>
+        <p className={`font-semibold mt-0.5 ${d.action === 'allow' ? 'text-success' : d.action === 'review' ? 'text-warning' : 'text-danger'}`}>
+          {d.action?.toUpperCase()}
         </p>
       </div>
     );
   };
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-screen bg-dark-bg pb-28 relative overflow-hidden">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] bg-primary/5 rounded-full blur-[140px] pointer-events-none" />
+    <div className="min-h-screen bg-dark-bg pb-28 relative overflow-hidden">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-80 h-80 bg-primary/3 rounded-full blur-[160px] -translate-y-1/2" />
 
       {/* Header */}
-      <motion.div initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={slowTransition} className="px-6 pt-16 pb-6 relative z-10">
-        <h1 className="text-text-primary text-2xl font-normal tracking-tight">Intelligence</h1>
-        <p className="text-text-secondary text-sm mt-1 font-light">Real-time fraud analytics dashboard</p>
-      </motion.div>
+      <div className="px-8 pt-16 pb-6 relative z-10">
+        <h1 className="text-text-primary text-xl font-bold tracking-premium">Analytics</h1>
+        <p className="text-text-muted text-xs mt-2">Real-time fraud intelligence</p>
+      </div>
 
       {/* Stat Cards */}
-      <div className="px-6 mb-6 grid grid-cols-3 gap-4 relative z-10">
+      <div className="px-8 mb-6 grid grid-cols-3 gap-3 relative z-10">
         {[
-          { label: 'Transactions', value: total_transactions, color: 'text-text-primary' },
-          { label: 'Threats', value: dist.block, color: 'text-danger' },
-          { label: 'Avg Vol', value: `₹${Math.round(amount_stats.mean || 0).toLocaleString('en-IN')}`, color: 'text-primary' },
+          { label: 'Total', value: total_transactions, color: 'text-text-primary' },
+          { label: 'Blocked', value: dist.block, color: 'text-danger' },
+          { label: 'Avg Amt', value: `₹${amount_stats.mean}`, color: 'text-primary' },
         ].map((s, i) => (
-          <motion.div key={s.label} initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * staggerDelay, ...slowTransition }}
-            className="bg-dark-surface border border-dark-border rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-lg hover:border-text-muted transition-colors">
-            <p className={`text-xl font-normal tracking-tight ${s.color}`}>{s.value}</p>
-            <p className="text-[10px] text-text-muted font-medium mt-2 uppercase tracking-wider">{s.label}</p>
+          <motion.div key={s.label} initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: i * 0.06, duration: 0.5 }}
+            className="bg-dark-card border border-white/[0.06] rounded-2xl p-4 text-center">
+            <p className={`text-lg font-bold ${s.color}`}>{s.value}</p>
+            <p className="text-[9px] text-text-muted font-medium mt-1 uppercase tracking-widest">{s.label}</p>
           </motion.div>
         ))}
       </div>
 
       {/* Risk Timeline Chart */}
-      <div className="px-6 mb-6 relative z-10">
-        <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: staggerDelay * 3, ...slowTransition }}
-          className="bg-dark-surface border border-dark-border rounded-xl p-5 shadow-lg">
-          <h3 className="text-sm font-normal text-text-secondary mb-4 tracking-wide uppercase">Risk Evolution</h3>
-          <ResponsiveContainer width="100%" height={200}>
+      <div className="px-8 mb-6 relative z-10">
+        <motion.div initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1, duration: 0.5 }}
+          className="bg-dark-card border border-white/[0.06] rounded-card p-5">
+          <p className="text-[11px] text-text-muted font-medium uppercase tracking-wide-premium mb-4">Risk Timeline</p>
+          <ResponsiveContainer width="100%" height={180}>
             <AreaChart data={timelineData}>
               <defs>
                 <linearGradient id="riskGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#C5A059" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#C5A059" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#C9A96E" stopOpacity={0.2} />
+                  <stop offset="95%" stopColor="#C9A96E" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'var(--text-secondary)' }} axisLine={false} tickLine={false} dy={10} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: 'var(--text-secondary)' }} axisLine={false} tickLine={false} width={25} />
-              <Tooltip content={<CustomTooltip />} cursor={{ stroke: 'var(--bg-border)', strokeWidth: 1, strokeDasharray: '4 4' }} />
-              <Area type="monotone" dataKey="score" stroke="#C5A059" strokeWidth={2} fill="url(#riskGrad)" activeDot={{ r: 5, fill: '#C5A059', stroke: 'var(--bg-main)', strokeWidth: 2 }} />
+              <XAxis dataKey="name" tick={{ fontSize: 9, fill: '#555' }} axisLine={false} tickLine={false} />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 9, fill: '#555' }} axisLine={false} tickLine={false} width={28} />
+              <Tooltip content={<CustomTooltip />} />
+              <Area type="monotone" dataKey="score" stroke="#C9A96E" strokeWidth={1.5} fill="url(#riskGrad)" dot={{ r: 2.5, fill: '#C9A96E', strokeWidth: 0 }} />
             </AreaChart>
           </ResponsiveContainer>
         </motion.div>
       </div>
 
       {/* Distribution + Heatmap Row */}
-      <div className="px-6 mb-6 grid grid-cols-2 gap-4 relative z-10">
-        {/* Pie Chart */}
-        <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: staggerDelay * 4, ...slowTransition }}
-          className="bg-dark-surface border border-dark-border rounded-xl p-5 shadow-lg flex flex-col items-center">
-          <h3 className="text-xs font-normal text-text-secondary mb-3 tracking-wide uppercase self-start">Integrity</h3>
-          <ResponsiveContainer width="100%" height={100}>
+      <div className="px-8 mb-6 grid grid-cols-2 gap-3 relative z-10">
+        <motion.div initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.5 }}
+          className="bg-dark-card border border-white/[0.06] rounded-card p-4">
+          <p className="text-[10px] text-text-muted font-medium uppercase tracking-wide-premium mb-2">Distribution</p>
+          <ResponsiveContainer width="100%" height={120}>
             <PieChart>
-              <Pie data={pieData} cx="50%" cy="50%" innerRadius={35} outerRadius={45} dataKey="value" stroke="none">
+              <Pie data={pieData} cx="50%" cy="50%" innerRadius={28} outerRadius={48} dataKey="value" strokeWidth={0}>
                 {pieData.map((entry, i) => <Cell key={i} fill={entry.color} />)}
               </Pie>
             </PieChart>
           </ResponsiveContainer>
-          <div className="flex flex-col gap-2 mt-4 w-full px-2">
+          <div className="flex justify-center gap-3 mt-2">
             {pieData.map(d => (
-              <div key={d.name} className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-1.5 h-1.5 rounded-full" style={{ background: d.color }} />
-                  <span className="text-[10px] text-text-muted uppercase tracking-wider">{d.name}</span>
-                </div>
-                <span className="text-[10px] text-text-primary font-medium">{Math.round((d.value/total_transactions)*100)}%</span>
+              <div key={d.name} className="flex items-center gap-1">
+                <div className="w-1.5 h-1.5 rounded-full" style={{ background: d.color }} />
+                <span className="text-[8px] text-text-muted">{d.name}</span>
               </div>
             ))}
           </div>
         </motion.div>
 
-        {/* Hour Heatmap */}
-        <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: staggerDelay * 5, ...slowTransition }}
-          className="bg-dark-surface border border-dark-border rounded-xl p-5 shadow-lg">
-          <h3 className="text-xs font-normal text-text-secondary mb-3 tracking-wide uppercase">Cadence</h3>
-          <ResponsiveContainer width="100%" height={140}>
+        <motion.div initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2, duration: 0.5 }}
+          className="bg-dark-card border border-white/[0.06] rounded-card p-4">
+          <p className="text-[10px] text-text-muted font-medium uppercase tracking-wide-premium mb-2">Activity Hours</p>
+          <ResponsiveContainer width="100%" height={120}>
             <BarChart data={hour_heatmap.filter(h => h.count > 0)}>
-              <XAxis dataKey="hour" tick={{ fontSize: 9, fill: 'var(--text-secondary)' }} axisLine={false} tickLine={false} dy={8} />
-              <Tooltip cursor={{ fill: 'var(--bg-card)' }} contentStyle={{ backgroundColor: 'var(--bg-surface)', border: '1px solid var(--bg-border)', borderRadius: '8px' }} itemStyle={{ color: 'var(--text-primary)' }} />
-              <Bar dataKey="count" fill="#C5A059" radius={[2, 2, 0, 0]} barSize={12} />
+              <XAxis dataKey="hour" tick={{ fontSize: 8, fill: '#555' }} axisLine={false} tickLine={false} />
+              <Bar dataKey="count" fill="#C9A96E" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </motion.div>
       </div>
 
       {/* Model Info */}
-      <div className="px-6 mb-6 relative z-10">
-        <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: staggerDelay * 6, ...slowTransition }}
-          className="bg-dark-surface border border-dark-border rounded-xl p-5 flex items-center gap-4 shadow-lg">
-          <div className="w-12 h-12 bg-primary/10 border border-primary/20 rounded-full flex items-center justify-center flex-shrink-0">
-             <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="text-primary" strokeWidth="1.5">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
+      <div className="px-8 mb-6 relative z-10">
+        <motion.div initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25, duration: 0.5 }}
+          className="bg-dark-card border border-white/[0.06] rounded-2xl p-4 flex items-center gap-4">
+          <div className="w-10 h-10 border border-white/[0.06] rounded-xl flex items-center justify-center flex-shrink-0">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C9A96E" strokeWidth="1.5"><path d="M12 2L3 7v6c0 5.25 3.75 10.15 9 11.25C17.25 23.15 21 18.25 21 13V7l-9-5z"/></svg>
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-text-primary text-sm font-normal tracking-wide">{model_type}</p>
-            <p className="text-text-muted text-xs font-light mt-0.5">{model_trained ? 'Operational & Enforcing' : 'Establishing Baseline'}</p>
+            <p className="text-text-primary text-xs font-semibold">{model_type}</p>
+            <p className="text-text-muted text-[10px] mt-0.5">{model_trained ? 'Trained and active' : 'Still learning...'}</p>
           </div>
-          <div className="flex items-center gap-2">
-              <span className="text-[10px] text-text-secondary uppercase tracking-widest">{model_trained ? 'Active' : 'Learning'}</span>
-              <div className={`w-2 h-2 rounded-full ${model_trained ? 'bg-success' : 'bg-warning animate-pulse'}`} />
-          </div>
+          <div className={`w-2 h-2 rounded-full ${model_trained ? 'bg-success' : 'bg-primary animate-pulse'}`} />
         </motion.div>
       </div>
 
       {/* Top Risk Flags */}
       {top_flags?.length > 0 && (
-        <div className="px-6 mb-6 relative z-10">
-          <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: staggerDelay * 7, ...slowTransition }}
-            className="bg-dark-surface border border-dark-border rounded-xl p-5 shadow-lg">
-            <h3 className="text-sm font-normal text-text-secondary mb-4 tracking-wide uppercase">Threat Vectors</h3>
-            <div className="space-y-4">
-              {top_flags.slice(0, 5).map((f, i) => (
-                <div key={i} className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                      <span className="text-text-muted text-xs font-mono">{String(i + 1).padStart(2, '0')}</span>
-                      <span className="text-sm text-text-primary font-light">{f.flag}</span>
-                  </div>
-                  <span className="text-xs font-medium text-danger tracking-widest uppercase">{f.count} Signals</span>
-                </div>
-              ))}
-            </div>
+        <div className="px-8 mb-6 relative z-10">
+          <motion.div initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3, duration: 0.5 }}
+            className="bg-dark-card border border-white/[0.06] rounded-card p-5">
+            <p className="text-[11px] text-text-muted font-medium uppercase tracking-wide-premium mb-4">Top Risk Signals</p>
+            {top_flags.slice(0, 6).map((f, i) => (
+              <div key={i} className="flex items-center justify-between py-2.5 border-b border-white/[0.04] last:border-0">
+                <span className="text-xs text-text-secondary flex-1 mr-3">{f.flag}</span>
+                <span className="text-[10px] font-semibold text-danger border border-danger/15 px-2 py-0.5 rounded-full flex-shrink-0">{f.count}x</span>
+              </div>
+            ))}
           </motion.div>
         </div>
       )}
 
       <BottomNav />
-    </motion.div>
+    </div>
   );
 }

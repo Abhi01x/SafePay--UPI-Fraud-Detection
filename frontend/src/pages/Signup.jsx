@@ -4,9 +4,6 @@ import { motion } from 'framer-motion';
 import { api } from '../utils/api';
 import { getDeviceFingerprint } from '../utils/deviceFingerprint';
 
-const slowTransition = { duration: 0.8, ease: [0.16, 1, 0.3, 1] };
-const staggerDelay = 0.1;
-
 export default function Signup() {
   const navigate = useNavigate();
   const [form, setForm] = useState({
@@ -18,7 +15,7 @@ export default function Signup() {
   const [showPin, setShowPin] = useState(false);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState('');
-  const [loadingMsg, setLoadingMsg] = useState('');
+  const formStart = useRef(Date.now());
 
   useEffect(() => {
     getDeviceFingerprint().then(id => {
@@ -32,10 +29,12 @@ export default function Signup() {
 
   const isValid = form.name && form.email && form.phone && form.pin.length >= 4;
 
+  const [loadingMsg, setLoadingMsg] = useState('');
+
   const handleSubmit = async () => {
     if (!isValid) return;
     setLoading(true);
-    setLoadingMsg('Verifying details...');
+    setLoadingMsg('Creating account...');
     try {
       const res = await api.signup({
         name: form.name,
@@ -46,73 +45,77 @@ export default function Signup() {
       localStorage.setItem('userName', form.name);
       localStorage.setItem('upiId', res.upi_id);
 
-      setToast('Account set up successfully.');
-      setTimeout(() => navigate('/home'), 1500);
+      setToast('Account created successfully');
+      setTimeout(() => navigate('/home'), 1200);
     } catch (err) {
-      setToast(err.message || 'Verification failed');
+      setToast(err.message || 'Signup failed');
       setLoading(false);
     }
   };
 
-  const inputCls = "w-full bg-dark-bg border border-dark-border rounded-xl px-5 py-4 outline-none text-base text-text-primary font-medium placeholder:text-text-muted focus:border-primary focus:shadow-glow transition-all duration-500 ease-out";
-  const parentCls = "flex items-center bg-dark-bg border border-dark-border rounded-xl px-5 py-4 focus-within:border-primary focus-within:shadow-glow transition-all duration-500 ease-out";
+  const inputCls = "w-full bg-dark-card border border-white/[0.06] rounded-2xl px-5 py-4 outline-none text-sm text-text-primary font-medium placeholder:text-text-muted/50 focus:border-primary/30 transition-colors duration-500";
 
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="min-h-screen bg-dark-bg relative overflow-hidden flex flex-col justify-center"
+      transition={{ duration: 0.6 }}
+      className="min-h-screen bg-dark-bg relative overflow-hidden"
     >
-      <div className="absolute top-[-10%] right-[-10%] w-96 h-96 bg-primary/10 rounded-full blur-[120px] mix-blend-screen pointer-events-none" />
+      <div className="absolute top-0 right-0 w-60 h-60 bg-primary/3 rounded-full blur-[120px]" />
 
       {toast && (
         <motion.div
-          initial={{ y: -50, opacity: 0 }}
+          initial={{ y: -40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          className="fixed top-8 left-1/2 -translate-x-1/2 bg-dark-elevated border border-primary/30 text-primary px-8 py-4 rounded-xl shadow-2xl z-50 text-sm font-semibold tracking-wide"
+          className="fixed top-6 left-1/2 -translate-x-1/2 bg-dark-card border border-white/[0.08] text-text-primary px-6 py-3 rounded-2xl z-50 text-sm font-medium shadow-card"
         >
           {toast}
         </motion.div>
       )}
 
-      <div className="px-8 pt-10 pb-8 relative z-10">
-        <button onClick={() => navigate('/login')} className="text-text-secondary mb-8 w-12 h-12 bg-dark-surface rounded-full flex items-center justify-center hover:bg-dark-border transition-colors">
-          <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+      <div className="px-8 pt-14 pb-8 relative z-10">
+        <button onClick={() => navigate('/login')} className="text-text-secondary mb-8 w-10 h-10 bg-dark-card border border-white/[0.06] rounded-xl flex items-center justify-center">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
-        <h1 className="text-text-primary text-3xl font-normal tracking-tight">Create your profile</h1>
-        <p className="text-text-secondary text-base mt-2 font-light">Join the secure payment network.</p>
+        <h1 className="text-text-primary text-2xl font-bold tracking-premium">Create Account</h1>
+        <p className="text-text-secondary text-sm mt-2">Setup your SafePay profile</p>
       </div>
 
-      <div className="px-8 space-y-6 relative z-10">
-        <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: staggerDelay, ...slowTransition }}>
-          <input type="text" placeholder="Full name" value={form.name}
+      <div className="px-8 pb-8 space-y-5 relative z-10">
+        <motion.div initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1, duration: 0.5 }}>
+          <label className="text-[11px] text-text-muted font-medium mb-2 block uppercase tracking-wide-premium">Full Name</label>
+          <input type="text" placeholder="Enter your full name" value={form.name}
             onChange={(e) => handleChange('name', e.target.value)} className={inputCls} />
         </motion.div>
 
-        <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: staggerDelay * 2, ...slowTransition }}>
-          <input type="email" placeholder="Email address" value={form.email}
+        <motion.div initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15, duration: 0.5 }}>
+          <label className="text-[11px] text-text-muted font-medium mb-2 block uppercase tracking-wide-premium">Email</label>
+          <input type="email" placeholder="you@email.com" value={form.email}
             onChange={(e) => handleChange('email', e.target.value)} className={inputCls} />
         </motion.div>
 
-        <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: staggerDelay * 3, ...slowTransition }}>
-          <div className={parentCls}>
-            <span className="text-text-muted font-medium text-base mr-3">+91</span>
-            <div className="w-px h-6 bg-dark-border mr-4" />
+        <motion.div initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2, duration: 0.5 }}>
+          <label className="text-[11px] text-text-muted font-medium mb-2 block uppercase tracking-wide-premium">Phone Number</label>
+          <div className="flex items-center bg-dark-card border border-white/[0.06] rounded-2xl px-5 py-4 focus-within:border-primary/30 transition-colors duration-500">
+            <span className="text-primary font-semibold text-sm mr-3">+91</span>
+            <div className="w-px h-5 bg-white/[0.06] mr-4" />
             <input type="tel" maxLength={10} placeholder="Mobile number" value={form.phone}
               onChange={(e) => handleChange('phone', e.target.value.replace(/\D/g, ''))}
-              className="flex-1 outline-none text-base text-text-primary font-medium bg-transparent placeholder:text-text-muted" />
+              className="flex-1 outline-none text-sm text-text-primary font-medium bg-transparent placeholder:text-text-muted/50" />
           </div>
         </motion.div>
 
-        <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: staggerDelay * 4, ...slowTransition }}>
-          <div className={parentCls}>
-            <input type={showPin ? 'text' : 'password'} maxLength={6} placeholder="Set 4-6 digit PIN" value={form.pin}
+        <motion.div initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25, duration: 0.5 }}>
+          <label className="text-[11px] text-text-muted font-medium mb-2 block uppercase tracking-wide-premium">UPI PIN</label>
+          <div className="flex items-center bg-dark-card border border-white/[0.06] rounded-2xl px-5 py-4 focus-within:border-primary/30 transition-colors duration-500">
+            <input type={showPin ? 'text' : 'password'} maxLength={6} placeholder="Enter 4-6 digit PIN" value={form.pin}
               onChange={(e) => handleChange('pin', e.target.value.replace(/\D/g, ''))}
-              className="flex-1 outline-none text-base text-text-primary font-medium bg-transparent tracking-widest placeholder:text-text-muted placeholder:tracking-normal" />
-            <button onClick={() => setShowPin(!showPin)} className="text-text-muted ml-3 hover:text-text-primary transition-colors">
-              <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+              className="flex-1 outline-none text-sm text-text-primary font-medium bg-transparent tracking-[0.3em] placeholder:text-text-muted/50 placeholder:tracking-normal" />
+            <button onClick={() => setShowPin(!showPin)} className="text-text-muted ml-2">
+              <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
                 {showPin ? (
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18" />
                 ) : (
@@ -127,22 +130,22 @@ export default function Signup() {
         </motion.div>
 
         <motion.button
-          initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: staggerDelay * 5, ...slowTransition }}
+          initial={{ y: 15, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3, duration: 0.5 }}
           whileTap={{ scale: 0.98 }}
           onClick={handleSubmit}
           disabled={loading || !isValid}
-          className={`w-full py-5 rounded-btn font-medium text-lg mt-8 transition-all duration-500 ease-out ${
+          className={`w-full py-4 rounded-btn font-semibold text-sm mt-6 transition-all duration-500 tracking-premium ${
             !loading && isValid
-              ? 'bg-gradient-to-r from-[#C5A059] to-[#A68340] text-dark-bg glow-primary shadow-lg hover:shadow-xl'
-              : 'bg-dark-surface text-text-muted border border-dark-border cursor-not-allowed'
+              ? 'bg-primary text-dark-bg'
+              : 'bg-dark-card text-text-muted border border-white/[0.06] cursor-not-allowed'
           }`}
         >
           {loading ? (
-            <span className="flex items-center justify-center gap-3">
-              <svg className="animate-spin w-5 h-5 text-dark-bg" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-              {loadingMsg}
+            <span className="flex items-center justify-center gap-2">
+              <svg className="animate-spin w-4 h-4" viewBox="0 0 24 24"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+              {loadingMsg || 'Creating...'}
             </span>
-          ) : 'Complete Setup'}
+          ) : 'Create Account'}
         </motion.button>
       </div>
     </motion.div>
