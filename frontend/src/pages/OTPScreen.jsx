@@ -1,28 +1,30 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../utils/api';
+
+const slowTransition = { duration: 0.8, ease: [0.16, 1, 0.3, 1] };
 
 function AiStepRow({ step }) {
   const [visible, setVisible] = useState(false);
   const [done, setDone] = useState(false);
   useEffect(() => {
     const t1 = setTimeout(() => setVisible(true), step.delay);
-    const t2 = setTimeout(() => setDone(true), step.delay + 600);
+    const t2 = setTimeout(() => setDone(true), step.delay + 700);
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [step.delay]);
   if (!visible) return <div className="h-12" />;
   return (
-    <motion.div initial={{ y: 8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.4 }}
-      className="flex items-center gap-3 bg-dark-card border border-white/[0.06] rounded-2xl px-4 py-3">
-      <span className="text-sm">{step.icon}</span>
-      <span className="text-xs text-text-secondary font-medium flex-1 tracking-premium">{step.label}</span>
+    <motion.div initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={slowTransition}
+      className="flex items-center gap-4 bg-dark-bg border border-dark-border rounded-xl px-4 py-3">
+      <span className="text-xl">{step.icon}</span>
+      <span className="text-sm text-text-secondary font-medium flex-1">{step.label}</span>
       {done ? (
-        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="w-5 h-5 border border-success/30 bg-success/10 rounded-full flex items-center justify-center">
-          <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="#3CB371" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>
+        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={slowTransition} className="w-6 h-6 bg-success/20 rounded-full flex items-center justify-center text-success">
+          <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>
         </motion.div>
       ) : (
-        <div className="w-5 h-5 border-2 border-primary/40 border-t-primary rounded-full animate-spin" />
+        <div className="w-5 h-5 border-[2.5px] border-primary border-t-transparent rounded-full animate-spin" />
       )}
     </motion.div>
   );
@@ -118,23 +120,24 @@ export default function OTPScreen() {
 
   const aiSteps = [
     { label: 'Capturing biometric signals', icon: '🧬', delay: 0 },
-    { label: 'Analyzing typing patterns', icon: '⌨️', delay: 600 },
-    { label: 'Checking device fingerprint', icon: '📱', delay: 1200 },
-    { label: 'Scoring with IsolationForest', icon: '🧠', delay: 1800 },
-    { label: 'Computing risk verdict', icon: '⚡', delay: 2400 },
+    { label: 'Analyzing keyboard cadence', icon: '⌨️', delay: 700 },
+    { label: 'Verifying device authenticity', icon: '📱', delay: 1400 },
+    { label: 'Evaluating risk topology', icon: '🧠', delay: 2100 },
+    { label: 'Finalizing security compute', icon: '⚡', delay: 2800 },
   ];
 
   if (loading) {
     return (
-      <div className="h-screen bg-dark-bg flex flex-col items-center justify-center px-8">
+      <div className="h-screen bg-dark-bg flex flex-col items-center justify-center px-8 relative overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[150px] mix-blend-screen pointer-events-none" />
         <motion.div
           animate={{ rotate: 360 }}
           transition={{ duration: 2, repeat: Infinity, ease: 'linear' }}
-          className="w-12 h-12 border-2 border-primary/30 border-t-primary rounded-full mb-8"
+          className="w-20 h-20 border-[3px] border-primary border-t-transparent rounded-full mb-8 relative z-10"
         />
-        <p className="text-text-primary font-bold text-lg mb-1 tracking-premium">AI Analysis</p>
-        <p className="text-text-muted text-xs mb-8">Real-time fraud detection pipeline</p>
-        <div className="w-full space-y-3">
+        <h2 className="text-text-primary font-normal text-2xl mb-1 tracking-tight relative z-10">Securing Transaction</h2>
+        <p className="text-text-secondary text-sm mb-10 font-light relative z-10">AI framework enforcing zero-trust protocol</p>
+        <div className="w-full max-w-sm space-y-3 relative z-10">
           {aiSteps.map((step, i) => (
             <AiStepRow key={i} step={step} />
           ))}
@@ -144,23 +147,22 @@ export default function OTPScreen() {
   }
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }}
-      className="min-h-screen bg-dark-bg flex flex-col relative overflow-hidden">
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 w-80 h-80 bg-primary/3 rounded-full blur-[140px]" />
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="min-h-screen bg-dark-bg flex flex-col relative overflow-hidden">
+      <div className="absolute top-[30%] left-1/2 -translate-x-1/2 w-80 h-80 bg-primary/10 rounded-full blur-[140px] mix-blend-screen pointer-events-none" />
 
-      <div className="px-8 pt-20 pb-10 text-center relative z-10">
-        <div className="w-14 h-14 border border-white/[0.06] bg-dark-card rounded-2xl flex items-center justify-center mx-auto mb-6">
-          <svg width="22" height="22" fill="none" viewBox="0 0 24 24" stroke="#C9A96E" strokeWidth="1.5">
+      <motion.div initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={slowTransition} className="px-6 pt-20 pb-8 text-center relative z-10">
+        <div className="w-20 h-20 bg-dark-surface rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg border border-dark-border">
+          <svg width="32" height="32" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5" className="text-primary">
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
         </div>
-        <h1 className="text-text-primary text-xl font-bold tracking-premium">Enter UPI PIN</h1>
-        <p className="text-text-secondary text-sm mt-3">
-          Paying <span className="text-text-primary font-semibold">₹{parseFloat(form?.amount || 0).toLocaleString('en-IN')}</span> to <span className="text-primary font-medium">{form?.payee_upi}</span>
+        <h1 className="text-text-primary text-2xl font-normal tracking-tight">Confirm Identity</h1>
+        <p className="text-text-secondary text-sm mt-2 font-light">
+          Transferring <span className="text-text-primary font-medium">₹{parseFloat(form?.amount || 0).toLocaleString('en-IN')}</span> to <span className="text-primary font-medium">{form?.payee_upi}</span>
         </p>
-      </div>
+      </motion.div>
 
-      <div className="px-8 flex justify-center gap-3 mb-10 relative z-10">
+      <div className="px-6 flex justify-center gap-3 mb-10 relative z-10">
         {digits.map((digit, i) => (
           <motion.input
             key={i}
@@ -171,30 +173,31 @@ export default function OTPScreen() {
             value={digit}
             onChange={(e) => handleDigitChange(i, e.target.value.replace(/\D/g, ''))}
             onKeyDown={(e) => handleKeyDown(i, e)}
-            initial={{ y: 10, opacity: 0 }}
+            initial={{ y: 20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ delay: i * 0.06, duration: 0.4 }}
-            className={`w-12 h-14 text-center text-xl font-bold rounded-2xl border outline-none transition-all duration-500 bg-dark-card ${
-              digit ? 'border-primary/40 text-primary' : 'border-white/[0.06] text-text-primary'
+            transition={{ delay: i * 0.1, ...slowTransition }}
+            className={`w-12 h-16 text-center text-2xl font-light rounded-xl outline-none transition-all duration-300 bg-dark-surface border border-dark-border ${
+              digit ? 'border-primary shadow-glow text-primary' : 'text-text-primary focus:border-text-secondary'
             }`}
           />
         ))}
       </div>
 
-      <div className="text-center mb-10 relative z-10">
-        <p className="text-text-muted text-sm">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6, ...slowTransition }} className="text-center mb-8 relative z-10">
+        <p className="text-text-secondary text-sm">
           {timer > 0 ? (
-            <>Valid for <span className="text-primary font-semibold">{timer}s</span></>
+            <>Valid for <span className="text-text-primary tracking-widest ml-1">{timer}</span></>
           ) : (
-            <button className="text-primary font-semibold">Resend</button>
+            <button className="text-primary font-medium hover:underline transition-all">Resend Code</button>
           )}
         </p>
-      </div>
+      </motion.div>
 
-      <div className="mt-auto px-8 pb-10 relative z-10">
-        <p className="text-center text-text-muted/50 text-[10px] tracking-widest uppercase">
-          End-to-end encrypted
-        </p>
+      <div className="mt-auto px-6 pb-10 relative z-10">
+        <div className="flex items-center justify-center gap-2 text-text-muted text-[10px] uppercase tracking-widest font-semibold">
+          <div className="w-1.5 h-1.5 bg-primary/70 rounded-full" />
+          Secured with isolated sandbox
+        </div>
       </div>
     </motion.div>
   );

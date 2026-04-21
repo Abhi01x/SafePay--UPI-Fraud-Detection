@@ -11,9 +11,9 @@ import Profile from './pages/Profile';
 import Dashboard from './pages/Dashboard';
 
 const pageVariants = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.25, 0.1, 0.25, 1] } },
-  exit: { opacity: 0, y: -8, transition: { duration: 0.25 } },
+  initial: { opacity: 0, x: 24 },
+  animate: { opacity: 1, x: 0, transition: { duration: 0.25, ease: 'easeOut' } },
+  exit: { opacity: 0, x: -24, transition: { duration: 0.15 } },
 };
 
 function Page({ children }) {
@@ -44,7 +44,7 @@ function AnimatedRoutes() {
 export default function App() {
   return (
     <BrowserRouter>
-      <div className="min-h-screen font-inter max-w-[430px] mx-auto relative overflow-x-hidden bg-dark-bg">
+      <div className="min-h-screen font-inter max-w-[430px] mx-auto relative overflow-x-hidden shadow-2xl bg-dark-bg text-text-primary">
         <AnimatedRoutes />
       </div>
     </BrowserRouter>
